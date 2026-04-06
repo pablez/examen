@@ -109,76 +109,58 @@ Esta arquitectura es **monolítica en su forma más simple**, sin microservicios
 
 ---
 
-### Mejoras Priorizadas (Tabla de Cambios)
+### Mejoras Priorizadas (Solo Complejidad Baja)
 
 | # | Mejora | Ubicación | Complejidad | Impacto |
 |----|--------|-----------|-------------|---------|
 | 1 | Renombrar variables (`f` → `meta`, `g` → `meta`, `q` → `filtro`) | Backend + Frontend | Baja | Alto |
 | 2 | Crear `backend/src/constantes.js` | Backend | Baja | Medio |
 | 3 | Crear `frontend/src/constantes.js` | Frontend | Baja | Medio |
-| 4 | Crear `frontend/src/servicios/api.js` (modular fetch) | Frontend | **Media** | **ALTO** |
 | 5 | Crear `backend/src/validadores.js` (centralizar validación) | Backend | Baja | **ALTO** |
-| 6 | Crear `backend/src/servicios/metasServicio.js` | Backend | **Media** | **ALTO** |
-| 7 | Crear `backend/src/dal/metasDAO.js` (data access) | Backend | **Media** | **ALTO** |
-| 8 | Refactorizar `backend/src/index.js` (rutas simples) | Backend | **Media** | **ALTO** |
-| 9 | Crear `frontend/src/estilo/App.css` (CSS modular) | Frontend | **Media** | **ALTO** |
-| 10 | Dividir `App.jsx` en componentes (FormularioMeta, ListaMetas, MetaItem) | Frontend | **Media** | **ALTO** |
 | 11 | Agregar try-catch y manejo de errores en fetch | Frontend | Baja | Medio |
-| 12 | Agregar estado `cargando` en frontend | Baja | Medio | Medio |
+| 12 | Agregar estado `cargando` en frontend | Frontend | Baja | Medio |
 
 ---
 
-### Estructura Recomendada Final
+### Estructura Recomendada (Solo Cambios Requeridos)
 
 **Backend:**
 ```
 backend/src/
   ├── constantes.js (nuevo)
   ├── validadores.js (nuevo)
-  ├── db.js (conexión BD)
-  ├── index.js (rutas simplificadas)
-  ├── servicios/
-  │   └── metasServicio.js (lógica de negocio)
-  ├── dal/
-  │   └── metasDAO.js (operaciones BD + mapper)
-  └── middleware/
-      └── manejadorErrores.js (opcional)
+  ├── db.js (existente)
+  └── index.js (modificar: renombrar variables)
 ```
 
 **Frontend:**
 ```
 frontend/src/
   ├── constantes.js (nuevo)
-  ├── main.jsx (entrada)
-  ├── App.jsx (componente raíz)
-  ├── servicios/
-  │   └── api.js (cliente HTTP centralizado)
-  ├── componentes/
-  │   ├── FormularioMeta.jsx (nuevo)
-  │   ├── ListaMetas.jsx (nuevo)
-  │   └── MetaItem.jsx (nuevo)
-  ├── estilo/
-  │   └── App.css (estilos modular)
-  └── index.html
+  ├── App.jsx (modificar: renombrar variables, agregar try-catch y cargando)
+  ├── main.jsx (existente)
+  └── index.html (existente)
 ```
 
 ---
 
-### Plan de Implementación (por Fases)
+### Plan de Implementación Simplificado
 
-**Fase 1 (Rápida - Legibilidad)**: 1, 2, 3, 5
-- Renombres + constantes + validadores
-- Tiempo: ~30 min
-- Resultado: Código más legible sin cambios estructurales
+**Fase Única (Rápida - ~1 hora)**:
+1. Renombrar variables en backend (`index.js`): `f` → `meta`, `q` → `filtro`
+2. Renombrar variables en frontend (`App.jsx`): `g` → `meta`
+3. Crear `backend/src/constantes.js` (puerto, nombres de tabla, mensajes de error)
+4. Crear `frontend/src/constantes.js` (URL base API, filtros, mensajes de error)
+5. Crear `backend/src/validadores.js` (validar título no vacío)
+6. Refactorizar `backend/src/index.js` para usar validadores y constantes
+7. Refactorizar `frontend/src/App.jsx` para usar constantes y agregar try-catch
+8. Agregar estado `cargando` en frontend para mejor UX
 
-**Fase 2 (Estructura - Separación de concerns)**: 6, 7, 8, 9, 4
-- Servicios backend + API client + CSS modular
-- Tiempo: ~2 horas
-- Resultado: Código modular, reutilizable, testeable
-
-**Fase 3 (Componentes - Testabilidad)**: 10, 11, 12
-- Dividir en componentes React + manejo de errores
-- Tiempo: ~1.5 horas
-- Resultado: App lista para testing y escalado
+**Resultado Final:**
+- Código más legible con variables descriptivas
+- Constantes centralizadas (fácil mantenimiento)
+- Validación reutilizable
+- Manejo de errores básico
+- Indicador de carga en UI
 
 
