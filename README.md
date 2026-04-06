@@ -146,7 +146,6 @@ frontend/src/
 
 ### Plan de Implementación Simplificado
 
-**Fase Única (Rápida - ~1 hora)**:
 1. Renombrar variables en backend (`index.js`): `f` → `meta`, `q` → `filtro`
 2. Renombrar variables en frontend (`App.jsx`): `g` → `meta`
 3. Crear `backend/src/constantes.js` (puerto, nombres de tabla, mensajes de error)
@@ -163,4 +162,41 @@ frontend/src/
 - Manejo de errores básico
 - Indicador de carga en UI
 
+
+## 5. Testing - Pruebas de Software 
+
+### Puntos de Testing Cubiertos
+
+1. **Validación o procesamiento simple**
+   - `validarTitulo()`: rechaza títulos vacíos/null/espacios
+   - `validarTituloUpdate()`: permite undefined o válidos
+
+2. **Función de registro (API CRUD)**
+   - POST /metas: crear tareas
+   - GET /metas: listar todas/filtradas
+   - PUT /metas/:id: actualizar
+   - DELETE /metas/:id: eliminar
+
+3. **Re gla de negocio (estados)**
+   - Tareas pending: `done=0`
+   - Tareas completed: `done=1`
+   - Filtrado por estado funciona correctamente
+
+4. **Salida esperada del sistema**
+   - Status codes correctos (201, 200, 400, 404, 204)
+   - Formato JSON válido con {id, title, hecho}
+   - Mensajes de error descriptivos
+
+### Implementación de Tests
+
+**Paso 1: Instalar dependencias**
+```bash
+cd backend
+npm install --save-dev jest supertest
+```
+
+**Paso 2: Crear estructura de carpetas**
+```bash
+mkdir -p backend/tests
+```
 
