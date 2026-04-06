@@ -2,9 +2,11 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const bd = require('./db');
+const { PUERTO, ERRORES } = require('./constantes');
+const { validarTitulo, validarTituloUpdate } = require('./validadores');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = PUERTO;
 
 app.use(cors());
 app.use(express.json());
@@ -20,14 +22,15 @@ app.get('/metas', (req, res) => {
     } else {
         filas = bd.prepare('SELECT * FROM goals ORDER BY id DESC').all();
     }
-    res.json(filas.map(f => ({ id: f.id, title: f.title, hecho: Boolean(f.done) })));
+    res.json(filas.map(fila => ({ id: fila.id, title: fila.title, hecho: Boolean(fila.done) })));
 });
 
 // Crear nueva meta (validación: title no vacío)
 app.post('/metas', (req, res) => {
     const { title } = req.body || {};
-    if (!title || !String(title).trim()) {
-        return res.status(400).json({ error: 'El campo title es obligatorio' });
+    const validación = validarTitulo(title);
+    if (!validación.válido) {
+        return res.status(400).json({ error: validación.error });
     }
     const stmt = bd.prepare('INSERT INTO goals (title, done) VALUES (?, 0)');
     const info = stmt.run(title.trim());
@@ -40,12 +43,14 @@ app.put('/metas/:id', (req, res) => {
     const id = Number(req.params.id);
     const { title, hecho } = req.body || {};
     const existente = bd.prepare('SELECT * FROM goals WHERE id = ?').get(id);
-    if (!existente) return res.status(404).json({ error: 'Meta no encontrada' });
+    if (!existente) return res.status(404).json({ error: ERRORES.META_NO_ENCONTRADA });
+
+    const validaciónTitle = validarTituloUpdate(title);
+    if (!validaciónTitle.válido) return res.status(400).json({ error: validaciónTitle.error });
 
     const cambios = [];
     const params = [];
     if (typeof title !== 'undefined') {
-        if (!String(title).trim()) return res.status(400).json({ error: 'El campo title no puede estar vacío' });
         cambios.push('title = ?');
         params.push(title.trim());
     }
@@ -66,7 +71,7 @@ app.put('/metas/:id', (req, res) => {
 app.delete('/metas/:id', (req, res) => {
     const id = Number(req.params.id);
     const info = bd.prepare('DELETE FROM goals WHERE id = ?').run(id);
-    if (info.changes === 0) return res.status(404).json({ error: 'Meta no encontrada' });
+    if (info.changes === 0) return res.status(404).json({ error: ERRORES.META_NO_ENCONTRADA });
     res.status(204).end();
 });
 
