@@ -87,28 +87,98 @@ Esta arquitectura es **monolítica en su forma más simple**, sin microservicios
    - Separar BD (`backend/src/dal/metasDAO.js`) de rutas
    - Beneficio: Lógica centralizada, testeable sin HTTP
 
-6. **Manejo de errores mejorado**
-   - Crear middleware `backend/src/middleware/manejadorErrores.js`
-   - Respuestas consistentes con códigos de error
-   - Logging básico de errores
+## 4. Lista de Mejoras de Código (Refactoring Técnico)
 
-7. **Testing automatizado**
-   - Backend: `Jest` + `supertest` para API
-   - Frontend: `Vitest` para componentes React
-   - Beneficio: Confianza, refactorización segura
+### Problemas Identificados en Backend
 
-8. **Autenticación y autorización**
-   - JWT o sesiones
-   - Crear `backend/src/middleware/autenticacion.js`
-   - Beneficio: Seguridad, datos aislados por usuario
+1. **Código duplicado de SELECT** — Queries SQL repetidas en GET, POST, PUT
+2. **Variables poco claras** — `f`, `g`, `q` sin significado semántico
+3. **Función larga en PUT** — 24 líneas de lógica compleja en 1 ruta
+4. **Sin separación de concerns** — Todo mezclado en `index.js`
+5. **Validación sin centralizar** — `title.trim()` se valida 3 veces
 
-9. **Paginación y filtros avanzados**
-   - `GET /metas?skip=10&limit=5&hecho=false`
-   - Beneficio: Escalabilidad con muchas tareas
+### Problemas Identificados en Frontend
 
-10. **Base de datos relacional profunda**
-    - Agregar usuarios, categorías, fechas de vencimiento
-    - Migrations y seeders (con `knex.js`)
-    - Beneficio: Estructuración de datos complejos
+1. **Variable confusa en map** — `metas.map(g => ...)` — `g` poco descriptiva
+2. **Código duplicado de fetch** — Headers JSON repetidas 3 veces
+3. **Estilos inline** — +100 propiedades CSS inline, sin reutilización
+4. **Sin cliente API** — Lógica de fetch dentro del componente principal
+5. **Componente gigante** — 77 líneas todo en uno, sin separación
+6. **Sin manejo de errores** — No hay try-catch en llamadas async
+7. **Magic strings** — URLs y constantes hardcodeadas en el código
+
+---
+
+### Mejoras Priorizadas (Tabla de Cambios)
+
+| # | Mejora | Ubicación | Complejidad | Impacto |
+|----|--------|-----------|-------------|---------|
+| 1 | Renombrar variables (`f` → `meta`, `g` → `meta`, `q` → `filtro`) | Backend + Frontend | Baja | Alto |
+| 2 | Crear `backend/src/constantes.js` | Backend | Baja | Medio |
+| 3 | Crear `frontend/src/constantes.js` | Frontend | Baja | Medio |
+| 4 | Crear `frontend/src/servicios/api.js` (modular fetch) | Frontend | **Media** | **ALTO** |
+| 5 | Crear `backend/src/validadores.js` (centralizar validación) | Backend | Baja | **ALTO** |
+| 6 | Crear `backend/src/servicios/metasServicio.js` | Backend | **Media** | **ALTO** |
+| 7 | Crear `backend/src/dal/metasDAO.js` (data access) | Backend | **Media** | **ALTO** |
+| 8 | Refactorizar `backend/src/index.js` (rutas simples) | Backend | **Media** | **ALTO** |
+| 9 | Crear `frontend/src/estilo/App.css` (CSS modular) | Frontend | **Media** | **ALTO** |
+| 10 | Dividir `App.jsx` en componentes (FormularioMeta, ListaMetas, MetaItem) | Frontend | **Media** | **ALTO** |
+| 11 | Agregar try-catch y manejo de errores en fetch | Frontend | Baja | Medio |
+| 12 | Agregar estado `cargando` en frontend | Baja | Medio | Medio |
+
+---
+
+### Estructura Recomendada Final
+
+**Backend:**
+```
+backend/src/
+  ├── constantes.js (nuevo)
+  ├── validadores.js (nuevo)
+  ├── db.js (conexión BD)
+  ├── index.js (rutas simplificadas)
+  ├── servicios/
+  │   └── metasServicio.js (lógica de negocio)
+  ├── dal/
+  │   └── metasDAO.js (operaciones BD + mapper)
+  └── middleware/
+      └── manejadorErrores.js (opcional)
+```
+
+**Frontend:**
+```
+frontend/src/
+  ├── constantes.js (nuevo)
+  ├── main.jsx (entrada)
+  ├── App.jsx (componente raíz)
+  ├── servicios/
+  │   └── api.js (cliente HTTP centralizado)
+  ├── componentes/
+  │   ├── FormularioMeta.jsx (nuevo)
+  │   ├── ListaMetas.jsx (nuevo)
+  │   └── MetaItem.jsx (nuevo)
+  ├── estilo/
+  │   └── App.css (estilos modular)
+  └── index.html
+```
+
+---
+
+### Plan de Implementación (por Fases)
+
+**Fase 1 (Rápida - Legibilidad)**: 1, 2, 3, 5
+- Renombres + constantes + validadores
+- Tiempo: ~30 min
+- Resultado: Código más legible sin cambios estructurales
+
+**Fase 2 (Estructura - Separación de concerns)**: 6, 7, 8, 9, 4
+- Servicios backend + API client + CSS modular
+- Tiempo: ~2 horas
+- Resultado: Código modular, reutilizable, testeable
+
+**Fase 3 (Componentes - Testabilidad)**: 10, 11, 12
+- Dividir en componentes React + manejo de errores
+- Tiempo: ~1.5 horas
+- Resultado: App lista para testing y escalado
 
 
